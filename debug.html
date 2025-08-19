@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户调试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .account { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        code { background: #f5f5f5; padding: 2px 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>电商系统 - 用户调试面板</h1>
+    
+    <div class="title">📊 当前存储的用户列表：</div>
+    <div id="userList"></div>
+    
+    <div class="title">🔧 操作：</div>
+    <button onclick="clearUsers()">清除所有用户</button>
+    <button onclick="addTestUsers()">添加测试用户</button>
+    <button onclick="refresh()">刷新</button>
+    
+    <script>
+        function displayUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userListDiv = document.getElementById('userList');
+            
+            if (users.length === 0) {
+                userListDiv.innerHTML = '<p>❌ 没有找到用户数据</p>';
+                return;
+            }
+            
+            let html = '';
+            users.forEach((user, index) => {
+                html += `
+                    <div class="account">
+                        <strong>账户 ${index + 1}:</strong><br>
+                        邮箱: <code>${user.email}</code><br>
+                        密码: <code>${user.password}</code><br>
+                        姓名: <code>${user.name || '未设置'}</code><br>
+                        角色: <code>${user.role || '未设置'}</code>
+                    </div>
+                `;
+            });
+            
+            userListDiv.innerHTML = html;
+        }
+        
+        function clearUsers() {
+            localStorage.removeItem('users');
+            alert('已清除所有用户数据');
+            displayUsers();
+        }
+        
+        function addTestUsers() {
+            const testUsers = [
+                {
+                    id: 'user_test_001',
+                    email: 'test@techstore.com',
+                    password: '123456',
+                    role: 'customer',
+                    name: 'Test User',
+                    createdAt: '2024-01-01T00:00:00.000Z'
+                },
+                {
+                    id: 'user_demo_002',
+                    email: 'demo@techstore.com',
+                    password: 'demo123',
+                    role: 'customer',
+                    name: 'Demo User',
+                    createdAt: '2024-01-01T00:00:00.000Z'
+                }
+            ];
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            testUsers.forEach(testUser => {
+                if (!users.find(u => u.email === testUser.email)) {
+                    users.push(testUser);
+                }
+            });
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('已添加测试用户');
+            displayUsers();
+        }
+        
+        function refresh() {
+            displayUsers();
+        }
+        
+        // 页面加载时显示用户
+        displayUsers();
+    </script>
+</body>
+</html> 
